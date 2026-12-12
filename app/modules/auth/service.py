@@ -1,6 +1,6 @@
 
 from datetime import datetime, timedelta, timezone
-from ipaddress import ip_address
+
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
@@ -21,7 +21,8 @@ from app.core.security import (
 from app.core.config import settings
 
 
-def register_user(db: Session, data):
+
+def register_user(db: Session, data, client_ip: str | None = None):
 
     existing_user = db.query(User).filter(
         User.email == data.email
@@ -56,6 +57,7 @@ def register_user(db: Session, data):
     )
 
     db.add(user)
+    db.flush()
 
     create_activity_log(
         db=db,
@@ -65,13 +67,14 @@ def register_user(db: Session, data):
         entity_id=user.id,
         description="New user registered",
         details={"email": user.email},
-        ip_address=ip_address
+        ip_address=client_ip
     )
-    
+
     db.commit()
     db.refresh(user)
 
     return user
+
 
 
 def authenticate_user(db: Session, email: str, password: str):
@@ -98,7 +101,12 @@ def authenticate_user(db: Session, email: str, password: str):
     return user
 
 
-def create_user_session(db: Session, user: User):
+
+def create_user_session(
+    db: Session,
+    user: User,
+    client_ip: str | None = None
+):
 
     access_token = create_access_token(user.id)
     refresh_token = generate_refresh_token()
@@ -123,12 +131,13 @@ def create_user_session(db: Session, user: User):
         entity_id=user.id,
         description="User logged in successfully",
         details={"email": user.email},
-        ip_address=ip_address
+        ip_address=client_ip
     )
 
     db.commit()
 
     return access_token, refresh_token
+
 
 
 def rotate_refresh_token(db: Session, raw_token: str):
