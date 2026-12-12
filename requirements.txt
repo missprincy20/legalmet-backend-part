@@ -8,3 +8,5 @@ python-jose[cryptography]
 passlib[bcrypt]
 email-validator
 python-multipart
+pwdlib[argon2]
+python-jose[cryptography]
