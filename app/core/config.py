@@ -14,6 +14,16 @@ class Settings(BaseSettings):
 
     DEBUG: bool = True
 
+    # OCR Image Upload Settings
+    MAX_IMAGE_SIZE_MB: int = 10
+    UPLOAD_DIR: str = "app/uploads"
+    TESSERACT_CMD: str | None = None
+    ALLOWED_IMAGE_TYPES: tuple = (
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
